@@ -1,10 +1,12 @@
 <?php 
 
 use App\Http\Controllers\Api\ServiceController;
+use App\Http\Controllers\Api\CustomerController;
 use Illuminate\Support\Facades\Route;
 
 // Menyediakan endpoint otomatis: GET, POST, PUT, DELETE untuk services
 Route::apiResource('services', ServiceController::class);
+Route::apiResource('customers', CustomerController::class);
 
 // Endpoint tambahan untuk aktivasi
 Route::patch('services/{service}/activate', [ServiceController::class, 'activate']);
