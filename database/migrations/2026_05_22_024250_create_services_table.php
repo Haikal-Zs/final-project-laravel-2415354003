@@ -10,17 +10,15 @@ return new class extends Migration
      * Run the migrations.
      */
    public function up(): void
-{
-    Schema::create("services", function (Blueprint $table) {
-        $table->id();                                 // Membuat kolom 'id' otomatis (Primary Key)
-        $table->string("name");                       // Kolom nama layanan (Varchar, wajib diisi)
-        $table->unsignedInteger("price");             // Kolom harga (Angka bulat positif, Rupiah tanpa desimal)
-        $table->text("description")->nullable();      // Kolom deskripsi (Text panjang, boleh dikosongkan/null)
-        $table->boolean("status")->default(true);     // Kolom status (True = aktif, False = nonaktif)
-        $table->timestamps();                         // Otomatis membuat kolom 'created_at' dan 'updated_at'
-    });
-}
-
+    {
+        Schema::create('services', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->bigInteger('price');
+            $table->string('status')->default('active'); // Pastikan ada kolom status di database
+            $table->timestamps();
+        });
+    }
     /**
      * Reverse the migrations.
      */
