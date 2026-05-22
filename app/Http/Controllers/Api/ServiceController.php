@@ -70,4 +70,11 @@ class ServiceController extends Controller
         $service->update(['status' => 'inactive']);
         return response()->json(['success' => true, 'message' => 'Status dinonaktifkan', 'data' => $service], 200);
     }
+
+        public function search($name)
+    {
+        $services = Service::where('name', 'like', '%'.$name.'%')->get();
+        return response()->json(['success' => true, 'data' => $services], 200);
+    }
+
 }

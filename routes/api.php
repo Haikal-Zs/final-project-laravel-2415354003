@@ -12,6 +12,7 @@ Route::get('services/status/{status}', [ServiceController::class, 'getByStatus']
 Route::patch('services/{id}/activate', [ServiceController::class, 'activate']);    // 7. Change Status (Active)
 Route::patch('services/{id}/deactivate', [ServiceController::class, 'deactivate']);// 7. Change Status (Inactive)
 Route::apiResource('services', ServiceController::class); // 1, 2, 3, 4, 5
+Route::get('/services/search/{name}', [ServiceController::class, 'search']);
 
 // ================= CUSTOMER ENDPOINTS =================
 Route::get('customers/status/{status}', [CustomerController::class, 'getByStatus']); // 6. Get All by Status
