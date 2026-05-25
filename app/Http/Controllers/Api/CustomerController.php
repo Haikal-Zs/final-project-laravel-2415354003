@@ -17,12 +17,28 @@ class CustomerController extends Controller
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'customer_id' => 'required|unique:customers',
+            'customer_id' => 'required',
             'name' => 'required'
         ]);
-        if ($validator->fails()) { return response()->json($validator->errors(), 422); }
 
-        $customer = Customer::create($request->all());
+        if ($validator->fails()) { 
+            return response()->json([
+                'success' => false,
+                'message' => 'Validasi gagal',
+                'errors' => $validator->errors()
+            ], 422); 
+        }
+
+        $data = $request->all();
+
+    
+        if (isset($data['status'])) {
+            $data['status'] = ($data['status'] === 'Active' || $data['status'] === '1' || $data['status'] === 1) ? 1 : 0;
+        } else {
+            $data['status'] = 1;
+        }
+
+        $customer = Customer::create($data);
         return response()->json(['success' => true, 'data' => $customer], 201);
     }
 
@@ -38,7 +54,14 @@ class CustomerController extends Controller
         $customer = Customer::find($id);
         if (!$customer) { return response()->json(['message' => 'Data tidak ditemukan'], 404); }
 
-        $customer->update($request->all());
+        $data = $request->all();
+
+
+        if (isset($data['status'])) {
+            $data['status'] = ($data['status'] === 'Active' || $data['status'] === '1' || $data['status'] === 1) ? 1 : 0;
+        }
+
+        $customer->update($data);
         return response()->json(['success' => true, 'message' => 'Data berhasil diubah', 'data' => $customer], 200);
     }
 
@@ -61,7 +84,10 @@ class CustomerController extends Controller
     {
         $customer = Customer::find($id);
         if (!$customer) { return response()->json(['message' => 'Data tidak ditemukan'], 404); }
-        $customer->update(['status' => true]);
+        
+    
+        $customer->update(['status' => 1]);
+        
         return response()->json(['success' => true, 'message' => 'Customer diaktifkan', 'data' => $customer], 200);
     }
 
@@ -69,7 +95,9 @@ class CustomerController extends Controller
     {
         $customer = Customer::find($id);
         if (!$customer) { return response()->json(['message' => 'Data tidak ditemukan'], 404); }
-        $customer->update(['status' => false]);
+        
+        $customer->update(['status' => 0]);
+        
         return response()->json(['success' => true, 'message' => 'Customer dinonaktifkan', 'data' => $customer], 200);
     }
 }

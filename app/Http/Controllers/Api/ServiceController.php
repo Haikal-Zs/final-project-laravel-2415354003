@@ -59,7 +59,10 @@ class ServiceController extends Controller
     {
         $service = Service::find($id);
         if (!$service) { return response()->json(['message' => 'Data tidak ditemukan'], 404); }
-        $service->update(['status' => 'active']);
+        
+        // Disinkronkan menggunakan integer 1 agar dikenali UI secara instan
+        $service->update(['status' => 1]); 
+        
         return response()->json(['success' => true, 'message' => 'Status diaktifkan', 'data' => $service], 200);
     }
 
@@ -67,14 +70,15 @@ class ServiceController extends Controller
     {
         $service = Service::find($id);
         if (!$service) { return response()->json(['message' => 'Data tidak ditemukan'], 404); }
-        $service->update(['status' => 'inactive']);
+        
+        $service->update(['status' => 0]); 
+        
         return response()->json(['success' => true, 'message' => 'Status dinonaktifkan', 'data' => $service], 200);
     }
 
-        public function search($name)
+    public function search($name)
     {
         $services = Service::where('name', 'like', '%'.$name.'%')->get();
         return response()->json(['success' => true, 'data' => $services], 200);
     }
-
 }

@@ -5,24 +5,25 @@ use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\SubscriptionController;
 use Illuminate\Support\Facades\Route;
 
-// ================= USER ENDPOINTS (Jika Ada) =================
-
-// ================= SERVICE ENDPOINTS =================
-Route::get('services/status/{status}', [ServiceController::class, 'getByStatus']); // 6. Get All by Status
-Route::patch('services/{id}/activate', [ServiceController::class, 'activate']);    // 7. Change Status (Active)
-Route::patch('services/{id}/deactivate', [ServiceController::class, 'deactivate']);// 7. Change Status (Inactive)
-Route::apiResource('services', ServiceController::class); // 1, 2, 3, 4, 5
+// SERVICE 
+Route::get('services/status/{status}', [ServiceController::class, 'getByStatus']); 
+Route::put('services/{id}/activate', [ServiceController::class, 'activate']);     
+Route::put('services/{id}/deactivate', [ServiceController::class, 'deactivate']); 
+Route::put('services/{id}', [ServiceController::class, 'update']); 
+Route::apiResource('services', ServiceController::class); 
 Route::get('/services/search/{name}', [ServiceController::class, 'search']);
 
-// ================= CUSTOMER ENDPOINTS =================
-Route::get('customers/status/{status}', [CustomerController::class, 'getByStatus']); // 6. Get All by Status
-Route::patch('customers/{id}/activate', [CustomerController::class, 'activate']);    // 7. Change Status (Active)
-Route::patch('customers/{id}/deactivate', [CustomerController::class, 'deactivate']);// 7. Change Status (Inactive)
-Route::apiResource('customers', CustomerController::class); // 1, 2, 3, 4, 5
+// CUSTOMER ENDPOINTS 
+Route::get('customers/status/{status}', [CustomerController::class, 'getByStatus']); 
+Route::put('customers/{id}/activate', [CustomerController::class, 'activate']);     
+Route::put('customers/{id}/deactivate', [CustomerController::class, 'deactivate']); 
+Route::put('customers/{id}', [CustomerController::class, 'update']); 
+Route::apiResource('customers', CustomerController::class);
 
-// ================= SUBSCRIPTION ENDPOINTS =================
-Route::get('subscriptions/status/{status}', [SubscriptionController::class, 'getByStatus']); // 6. Get All by Status
-Route::patch('subscriptions/{id}/activate', [SubscriptionController::class, 'activate']);    // 7. Change Status (Active)
-Route::patch('subscriptions/{id}/deactivate', [SubscriptionController::class, 'deactivate']);// 7. Change Status (Inactive)
-// Catatan: Hanya Create, Get All, Get by ID (Sesuai instruksi: Tanpa Update & Delete)
-Route::resource('subscriptions', SubscriptionController::class)->only(['index', 'store', 'show']);
+// SUBSCRIPTION 
+Route::get('subscriptions/status/{status}', [SubscriptionController::class, 'getByStatus']); 
+
+Route::put('subscriptions/{id}/status', [SubscriptionController::class, 'updateStatus']); 
+Route::put('subscriptions/{id}', [SubscriptionController::class, 'update']); 
+
+Route::apiResource('subscriptions', SubscriptionController::class);
