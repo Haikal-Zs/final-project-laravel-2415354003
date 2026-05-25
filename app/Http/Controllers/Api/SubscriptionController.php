@@ -9,47 +9,52 @@ use Illuminate\Support\Facades\Validator;
 
 class SubscriptionController extends Controller
 {
-    // 1. Ambil Semua Data Subscription (GET)
     public function index()
     {
-        $subscriptions = Subscription::latest()->get();
-        return response()->json([
-            'success' => true,
-            'message' => 'List Data Subscriptions',
-            'data'    => $subscriptions
-        ], 200);
+        return response()->json(['success' => true, 'data' => Subscription::latest()->get()], 200);
     }
 
-    // 2. Simpan Data Subscription Baru (POST)
     public function store(Request $request)
     {
-        // Validasi input data
         $validator = Validator::make($request->all(), [
-            'customer_id'  => 'required|exists:customers,id', // Harus ada di tabel customers
+            'customer_id'  => 'required',
             'package_name' => 'required',
             'price'        => 'required|numeric',
             'start_date'   => 'required|date',
             'end_date'     => 'required|date',
         ]);
+        if ($validator->fails()) { return response()->json($validator->errors(), 422); }
 
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
+        $subscription = Subscription::create($request->all());
+        return response()->json(['success' => true, 'data' => $subscription], 201);
+    }
 
-        // Insert ke database
-        $subscription = Subscription::create([
-            'customer_id'  => $request->customer_id,
-            'package_name' => $request->package_name,
-            'price'        => $request->price,
-            'start_date'   => $request->start_date,
-            'end_date'     => $request->end_date,
-            'status'       => $request->status ?? 'active',
-        ]);
+    public function show($id)
+    {
+        $subscription = Subscription::find($id);
+        if (!$subscription) { return response()->json(['message' => 'Data tidak ditemukan'], 404); }
+        return response()->json(['success' => true, 'data' => $subscription], 200);
+    }
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Subscription Berhasil Dibuat',
-            'data'    => $subscription
-        ], 201);
+    public function getByStatus($status)
+    {
+        $subscriptions = Subscription::where('status', $status)->get();
+        return response()->json(['success' => true, 'data' => $subscriptions], 200);
+    }
+
+    public function activate($id)
+    {
+        $subscription = Subscription::find($id);
+        if (!$subscription) { return response()->json(['message' => 'Data tidak ditemukan'], 404); }
+        $subscription->update(['status' => 'active']);
+        return response()->json(['success' => true, 'message' => 'Subscription diaktifkan', 'data' => $subscription], 200);
+    }
+
+    public function deactivate($id)
+    {
+        $subscription = Subscription::find($id);
+        if (!$subscription) { return response()->json(['message' => 'Data tidak ditemukan'], 404); }
+        $subscription->update(['status' => 'expired']);
+        return response()->json(['success' => true, 'message' => 'Subscription dinonaktifkan', 'data' => $subscription], 200);
     }
 }
